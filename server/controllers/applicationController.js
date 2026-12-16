@@ -1,0 +1,58 @@
+import Application from '../models/Application.js';
+
+export async function listApplications(req, res) {
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const limit = Math.min(Number(req.query.limit) || 12, 50);
+  const filter = { userId: req.user.id, isArchived: req.query.archived === 'true' };
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.workMode) filter.workMode = req.query.workMode;
+  if (req.query.favorite === 'true') filter.isFavorite = true;
+  if (req.query.search) filter.$text = { $search: req.query.search };
+
+  const sortMap = {
+    newest: { appliedDate: -1 },
+    oldest: { appliedDate: 1 },
+    company: { company: 1 },
+  };
+  const [applications, total] = await Promise.all([
+    Application.find(filter).sort(sortMap[req.query.sort] || { createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Application.countDocuments(filter),
+  ]);
+  res.json({ applications, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
+export async function createApplication(req, res) {
+  const application = await Application.create({ ...req.body, userId: req.user.id, statusHistory: [{ status: req.body.status || 'Saved' }] });
+  res.status(201).json({ application });
+}
+
+export async function getApplication(req, res) {
+  const application = await Application.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!application) return res.status(404).json({ message: 'Application not found' });
+  res.json({ application });
+}
+
+export async function updateApplication(req, res) {
+  const application = await Application.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!application) return res.status(404).json({ message: 'Application not found' });
+  Object.assign(application, req.body);
+  await application.save();
+  res.json({ application });
+}
+
+export async function deleteApplication(req, res) {
+  const application = await Application.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
+  if (!application) return res.status(404).json({ message: 'Application not found' });
+  res.json({ message: 'Application deleted' });
+}
+
+export async function updateStatus(req, res) {
+  const application = await Application.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!application) return res.status(404).json({ message: 'Application not found' });
+  if (application.status !== req.body.status) {
+    application.status = req.body.status;
+    application.statusHistory.push({ status: req.body.status, changedAt: new Date() });
+  }
+  await application.save();
+  res.json({ application });
+}
