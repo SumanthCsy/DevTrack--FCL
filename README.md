@@ -83,10 +83,10 @@ server/
 The root `dev` script starts both services. You can also start either service separately with
 `npm --prefix client run dev` or `npm --prefix server run dev`.
 
-For a separate frontend and backend deployment, set the frontend environment variable `Config`
-to the backend API base URL, such as `https://your-api.onrender.com/api`. In Vercel, add it to
-the frontend project's environment settings and redeploy. The frontend uses `/api` by default,
-which works with the local Vite proxy.
+The frontend uses `/api` for API requests. Vite proxies these requests to the local backend during
+development, and `client/vercel.json` forwards them to the Render API in production. This keeps
+browser requests on the frontend's origin so session cookies work without cross-site cookie
+restrictions. No backend URL environment variable is needed in Vercel.
 
 To add sample records to a local development database, run:
 
@@ -136,10 +136,6 @@ Copy `server/.env.example` to `server/.env` and configure the values for your en
 | `CLOUDINARY_API_KEY`    | For uploads | Cloudinary API key.                                                                             |
 | `CLOUDINARY_API_SECRET` | For uploads | Cloudinary API secret.                                                                          |
 
-The frontend reads the backend API base URL from `Config` when set. Vite includes this value in
-the browser bundle, so it is public configuration, not a secret. Do not put credentials or
-tokens in it.
-
 Never commit `server/.env` or put production credentials in `.env.example`. The example file uses
 placeholders; keep real credentials in your local environment or deployment secret manager.
 
@@ -175,7 +171,7 @@ document metadata and application links are stored in MongoDB.
 ## Deployment notes
 
 - Deploy the frontend and backend as separate services, or configure a single host to serve both.
-- Set `CLIENT_URL` to the deployed frontend origin.
+- Set `CLIENT_URL` to the deployed frontend origin, without a trailing slash.
 - Set production database, JWT, and Cloudinary values through the hosting provider's secret
   configuration.
 - Use HTTPS in production so authentication cookies are protected in transit.

@@ -4,6 +4,5 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  envPrefix: ['VITE_', 'Config'],
   server: { proxy: { '/api': 'http://localhost:5000' } },
 });
