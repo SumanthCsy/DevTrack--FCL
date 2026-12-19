@@ -1,7 +1,9 @@
+// Shared protected CRUD routes for supporting resources.
 import express from 'express';
 import { protect } from '../middleware/authMiddleware.js';
 import { createResourceController } from '../controllers/resourceController.js';
 
+// Protected list and item routes for a resource model.
 export function createResourceRoutes(Model) {
   const router = express.Router();
   const controller = createResourceController(Model);

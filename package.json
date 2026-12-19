@@ -4,9 +4,12 @@
   "scripts": {
     "dev": "concurrently -n server,client -c yellow,blue \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix client run build",
+    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"server/**/*.{js,json}\" README.md package.json client/package.json server/package.json",
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"server/**/*.{js,json}\" README.md package.json client/package.json server/package.json",
     "start": "npm --prefix server start"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.3"
   }
 }

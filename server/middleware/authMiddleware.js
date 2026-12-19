@@ -1,5 +1,7 @@
+// Authentication middleware for API requests.
 import jwt from 'jsonwebtoken';
 
+// Session token validation and request user assignment.
 export function protect(req, res, next) {
   const token = req.cookies?.devtrack_token || req.headers.authorization?.replace('Bearer ', '');
   if (!token) return res.status(401).json({ message: 'Not authorized' });
