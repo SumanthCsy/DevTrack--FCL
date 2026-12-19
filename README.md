@@ -83,6 +83,11 @@ server/
 The root `dev` script starts both services. You can also start either service separately with
 `npm --prefix client run dev` or `npm --prefix server run dev`.
 
+For a separate frontend and backend deployment, set the frontend environment variable
+`VITE_API_URL` to the backend API base URL, such as `https://your-api.onrender.com/api`.
+In Render, add it to the frontend service's environment settings and redeploy. The frontend
+uses `/api` by default, which works with the local Vite proxy.
+
 To add sample records to a local development database, run:
 
 ```powershell
@@ -130,6 +135,9 @@ Copy `server/.env.example` to `server/.env` and configure the values for your en
 | `CLOUDINARY_CLOUD_NAME` | For uploads | Cloudinary cloud name.                                                                          |
 | `CLOUDINARY_API_KEY`    | For uploads | Cloudinary API key.                                                                             |
 | `CLOUDINARY_API_SECRET` | For uploads | Cloudinary API secret.                                                                          |
+
+The frontend also supports `VITE_API_URL`. Set it to the deployed backend URL ending in `/api`.
+This value is public frontend configuration, not a secret.
 
 Never commit `server/.env` or put production credentials in `.env.example`. The example file uses
 placeholders; keep real credentials in your local environment or deployment secret manager.
