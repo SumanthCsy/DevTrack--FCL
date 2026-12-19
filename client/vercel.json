@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://devtrack-dh90.onrender.com/api/:path*"
+    },
+     {
+      "source": "/(.*)",
+      "destination": "/"
     }
   ]
 }
